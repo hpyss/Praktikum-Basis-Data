@@ -1,0 +1,57 @@
+-- =====================================================================
+-- PRAKTIKUM BASIS DATA - MODUL 12: PEMROSESAN QUERY BASIS DATA
+-- FILE: 02_query_transportasi.redis
+-- PARADIGMA: Key-Value Store (Redis)
+-- TOPIK: Eksekusi Query, Pengujian Kebutuhan Informasi & Inspeksi Performa
+-- =====================================================================
+
+-- KEBUTUHAN INFORMASI:
+-- Tampilkan trip_id, started_at, dan route_name untuk perjalanan
+-- pada route_id = 12 sejak 1 November 2026 (Unix Timestamp: 1793491200).
+
+-- ---------------------------------------------------------------------
+-- LANGKAH 1: Eksekusi Seleksi Menggunakan Sorted Set (O(log(N) + M))
+-- ---------------------------------------------------------------------
+-- Menyaring trip_id pada route:12 dengan score >= 1793491200 hingga tak hingga (+inf)
+ZRANGEBYSCORE route:12:trips 1793491200 +inf
+
+-- HASIL LANGKAH 1:
+-- 1) "T001"
+-- 2) "T003"
+-- 3) "T005"
+
+-- ---------------------------------------------------------------------
+-- LANGKAH 2: Proyeksi dan Pengambilan Atribut (Point Lookup O(1))
+-- ---------------------------------------------------------------------
+-- Mengambil route_name dari master route (padanan denormalisasi/join)
+HGET route:12 route_name
+-- Hasil: "Koridor Pusat–Terminal"
+
+-- Mengambil detail atribut masing-masing trip
+HMGET trip:T001 started_at status
+-- Hasil: 1) "2026-11-02 07:10" 2) "completed"
+
+HMGET trip:T003 started_at status
+-- Hasil: 1) "2026-11-03 08:05" 2) "delayed"
+
+HMGET trip:T005 started_at status
+-- Hasil: 1) "2026-11-05 17:20" 2) "completed"
+
+-- ---------------------------------------------------------------------
+-- LANGKAH 3: Inspeksi Metrik & Resource (Padanan EXPLAIN pada Redis)
+-- ---------------------------------------------------------------------
+-- Karena Redis in-memory tidak memiliki query planner relasional klasik (EXPLAIN),
+-- analisis biaya dilakukan dengan:
+-- 1. Kompleksitas Algoritma: O(log(N) + M) untuk ZRANGEBYSCORE, O(1) untuk HGET
+-- 2. Inspeksi Penggunaan Memori Fisik (Memory Usage in Bytes)
+MEMORY USAGE route:12:trips
+MEMORY USAGE trip:T001
+MEMORY USAGE route:12
+
+-- 3. Pemeriksaan Riwayat Kueri Lambat (Slowlog)
+SLOWLOG GET 10
+SLOWLOG LEN
+
+-- 4. Status Tipe Data dan Panjang Indeks
+TYPE route:12:trips
+ZCARD route:12:trips

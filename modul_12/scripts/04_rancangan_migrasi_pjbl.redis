@@ -1,0 +1,86 @@
+-- =====================================================================
+-- PRAKTIKUM BASIS DATA - MODUL 12: PEMROSESAN QUERY BASIS DATA
+-- FILE: 04_rancangan_migrasi_pjbl.redis
+-- PROYEK PjBL: Sistem Informasi Manajemen Pemeliharaan Aset Kampus (SIMPAK)
+-- KELOMPOK: Kelompok 5 (Kelas 1B TRPL)
+-- TOPIK: Cetak Biru Migrasi Fitur Utama SIMPAK ke Key-Value Store (Redis)
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- 1. IDENTITAS FITUR UTAMA PROYEK PjBL
+-- ---------------------------------------------------------------------
+-- Fitur: "Pemantauan Riwayat Laporan Perbaikan Aset Aktif per Ruangan Kampus"
+-- Kebutuhan Informasi:
+-- Tampilkan nomor_laporan, tanggal_lapor, nama_aset, dan status perbaikan
+-- untuk aset pada ruangan tertentu (misal: id_ruangan = 2 / Lab Komputer 1)
+-- sejak tanggal 1 November 2026.
+
+-- ---------------------------------------------------------------------
+-- 2. SKEMA PENYIMPANAN PADA REDIS (DATA MODELING)
+-- ---------------------------------------------------------------------
+
+-- A. Master Ruangan (Hash)
+-- Key: ruangan:<id_ruangan>
+HSET ruangan:2 kode_ruangan "LAB-01" nama_ruangan "Lab Komputer 1" lantai 2
+
+-- B. Master Aset (Hash)
+-- Key: aset:<id_aset>
+HSET aset:101 kode_aset "PC-LAB01-01" nama_aset "PC Workstation 01" id_ruangan 2 kondisi "Rusak Ringan"
+HSET aset:102 kode_aset "PRJ-LAB01-01" nama_aset "Proyektor Epson" id_ruangan 2 kondisi "Dalam Perbaikan"
+
+-- C. Transaksi Laporan Perbaikan (Hash)
+-- Key: laporan:<id_laporan>
+HSET laporan:L001 nomor_laporan "LAP-202611-001" id_aset 101 deskripsi "Monitor mati total" status "Dalam Perbaikan" tanggal_lapor "2026-11-05 08:30:00"
+HSET laporan:L002 nomor_laporan "LAP-202611-002" id_aset 102 deskripsi "Lampu proyektor redup" status "Menunggu Suku Cadang" tanggal_lapor "2026-11-12 10:15:00"
+HSET laporan:L003 nomor_laporan "LAP-202610-088" id_aset 101 deskripsi "Kabel LAN putus" status "Selesai" tanggal_lapor "2026-10-25 14:00:00"
+
+-- D. Indeks Sekunder Ruangan ke Laporan Berdasarkan Waktu (Sorted Set)
+-- Key: ruangan:<id_ruangan>:laporan
+-- Score: Unix Timestamp tanggal_lapor
+-- Member: id_laporan
+-- Timestamp referensi:
+-- 2026-10-25 14:00:00 -> 1792940400 (L003 - sebelum Nov 2026)
+-- 2026-11-01 00:00:00 -> 1793491200 (Batas filter)
+-- 2026-11-05 08:30:00 -> 1793867400 (L001)
+-- 2026-11-12 10:15:00 -> 1794478500 (L002)
+
+ZADD ruangan:2:laporan 1792940400 "L003" 1793867400 "L001" 1794478500 "L002"
+
+-- ---------------------------------------------------------------------
+-- 3. KODE QUERY PEMROSESAN PADA REDIS
+-- ---------------------------------------------------------------------
+
+-- Langkah 1: Seleksi ID Laporan di Lab Komputer 1 sejak 1 Nov 2026
+ZRANGEBYSCORE ruangan:2:laporan 1793491200 +inf
+-- Hasil: "L001", "L002"
+
+-- Langkah 2: Proyeksi Atribut Laporan & Pengambilan Informasi Aset (Point Lookups)
+HMGET laporan:L001 nomor_laporan tanggal_lapor status id_aset
+HGET aset:101 nama_aset
+
+HMGET laporan:L002 nomor_laporan tanggal_lapor status id_aset
+HGET aset:102 nama_aset
+
+-- ---------------------------------------------------------------------
+-- 4. STRATEGI OPTIMISASI & ESTIMASI BIAYA SAAT DATA MEMBESAR
+-- ---------------------------------------------------------------------
+-- a. Pipelining: Mengelompokkan seluruh perintah HMGET dalam 1 round-trip TCP.
+-- b. Expiration / TTL: Memberikan masa kedaluwarsa untuk tiket yang telah berstatus 'Selesai'
+--    misalnya 90 hari pasca verifikasi penutupan tiket:
+--    EXPIRE laporan:L003 7776000
+-- c. Eviction Policy: Mengatur maxmemory-policy menjadi 'volatile-lru'
+--    pada redis.conf agar memori RAM server kampus tetap terjaga stabil.
+
+-- ---------------------------------------------------------------------
+-- 5. IMPLEMENTASI KONTROL AKSES (REDIS ACL) UNTUK PjBL
+-- ---------------------------------------------------------------------
+
+-- Peran 1: Staf Sarpras / Teknisi Lapangan (Bisa membaca dan mengupdate status perbaikan)
+ACL SETUSER teknisi_user on >KunciTeknisiSIMPAK2026! ~ruangan:* ~aset:* ~laporan:* +hget +hgetall +hmget +hset +zrangebyscore +zadd +ping -del -flushall
+
+-- Peran 2: Pelapor / Mahasiswa / Civitas Akademika (Hanya membaca informasi pelaporan)
+ACL SETUSER pelapor_user on >KunciPelaporSIMPAK2026! ~ruangan:* ~aset:* ~laporan:* +hget +hgetall +hmget +zrangebyscore +ping -hset -del -flushall
+
+-- Verifikasi ACL
+ACL GETUSER teknisi_user
+ACL GETUSER pelapor_user

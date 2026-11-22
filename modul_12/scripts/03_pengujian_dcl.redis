@@ -1,0 +1,73 @@
+-- =====================================================================
+-- PRAKTIKUM BASIS DATA - MODUL 12: PEMROSESAN QUERY BASIS DATA
+-- FILE: 03_pengujian_dcl.redis
+-- PARADIGMA: Key-Value Store (Redis)
+-- TOPIK: Implementasi Kontrol Akses (Redis ACL) & Prinsip Least Privilege
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- BAGIAN 1: KONFIGURASI HAK AKSES OLEH ADMINISTRATOR
+-- ---------------------------------------------------------------------
+-- Buat pengguna baru 'report_user' dengan status aktif ('on'), password kuat,
+-- pola key diizinkan hanya '~route:*' dan '~trip:*',
+-- perintah baca diizinkan '+zrangebyscore +hgetall +hget +hmget +ping',
+-- dan larangan eksplisit perintah hapus '-del -flushdb -flushall'.
+
+ACL SETUSER report_user on >KunciAmanReport123! ~route:* ~trip:* +zrangebyscore +hgetall +hget +hmget +ping -del -flushdb -flushall
+
+-- Periksa konfigurasi hak akses pengguna report_user
+ACL GETUSER report_user
+
+-- ---------------------------------------------------------------------
+-- BAGIAN 2: PENGUJIAN OTENTIKASI & OPERASI BACA (SEBAGAI report_user)
+-- ---------------------------------------------------------------------
+-- Login / Autentikasi sebagai report_user
+AUTH report_user KunciAmanReport123!
+
+-- 1. Uji Operasi Baca Indeks (Diizinkan)
+ZRANGEBYSCORE route:12:trips 1793491200 +inf
+-- Ekspektasi: Berhasil mengembalikan ["T001", "T003", "T005"]
+
+-- 2. Uji Operasi Baca Hash (Diizinkan)
+HGET route:12 route_name
+HMGET trip:T001 started_at status
+-- Ekspektasi: Berhasil mengembalikan atribut perjalanan
+
+-- ---------------------------------------------------------------------
+-- BAGIAN 3: PENGUJIAN PENOLAKAN AKSES OPERASI HAPUS (SEBAGAI report_user)
+-- ---------------------------------------------------------------------
+-- Uji operasi hapus tanpa hak akses
+DEL trip:T001
+-- Ekspektasi: DITOLAK
+-- Respon Server: (error) NOPERM this user has no permissions to run the 'del' command
+
+FLUSHDB
+-- Ekspektasi: DITOLAK
+-- Respon Server: (error) NOPERM this user has no permissions to run the 'flushdb' command
+
+-- ---------------------------------------------------------------------
+-- BAGIAN 4: PENCABUTAN HAK AKSES (REVOKE) OLEH ADMINISTRATOR
+-- ---------------------------------------------------------------------
+-- Beralih kembali ke akun administrator (default)
+AUTH default PasswordAdminKuat123!
+
+-- Cabut izin perintah baca dari report_user
+ACL SETUSER report_user -zrangebyscore -hgetall -hget -hmget
+
+-- Periksa kembali status konfigurasi hak akses
+ACL GETUSER report_user
+
+-- ---------------------------------------------------------------------
+-- BAGIAN 5: PENGUJIAN SETELAH HAK DICABUT (SEBAGAI report_user)
+-- ---------------------------------------------------------------------
+-- Login kembali sebagai report_user
+AUTH report_user KunciAmanReport123!
+
+-- Uji kembali operasi baca yang izinnya telah dicabut
+ZRANGEBYSCORE route:12:trips 1793491200 +inf
+-- Ekspektasi: DITOLAK
+-- Respon Server: (error) NOPERM this user has no permissions to run the 'zrangebyscore' command
+
+HGETALL trip:T001
+-- Ekspektasi: DITOLAK
+-- Respon Server: (error) NOPERM this user has no permissions to run the 'hgetall' command
