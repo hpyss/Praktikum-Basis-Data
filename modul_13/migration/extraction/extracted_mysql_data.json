@@ -1,0 +1,117 @@
+{
+  "source_db": "db_simpak (MySQL 8.4)",
+  "extracted_counts": {
+    "pengguna_aktif": 5,
+    "aset": 4,
+    "laporan_perbaikan": 5
+  },
+  "pengguna_aktif": [
+    {
+      "id_pengguna": 10,
+      "nomor_induk": "198901012015041001",
+      "nama_lengkap": "Budi Santoso, S.T.",
+      "email": "budi.sarpras@pnm.ac.id",
+      "nama_peran": "Admin Sarpras",
+      "status_aktif": "Aktif"
+    },
+    {
+      "id_pengguna": 21,
+      "nomor_induk": "199205142019031002",
+      "nama_lengkap": "Andi Wijaya",
+      "email": "andi.teknisi@pnm.ac.id",
+      "nama_peran": "Teknisi",
+      "status_aktif": "Aktif"
+    },
+    {
+      "id_pengguna": 35,
+      "nomor_induk": "264311035",
+      "nama_lengkap": "Anisa Latifatul Rohma",
+      "email": "anisa.264311035@pnm.ac.id",
+      "nama_peran": "Pelapor",
+      "status_aktif": "Aktif"
+    },
+    {
+      "id_pengguna": 48,
+      "nomor_induk": "264311048",
+      "nama_lengkap": "Muhammad Amirul Hafidz",
+      "email": "hafidz.264311048@pnm.ac.id",
+      "nama_peran": "Admin Sarpras",
+      "status_aktif": "Aktif"
+    },
+    {
+      "id_pengguna": 58,
+      "nomor_induk": "264311058",
+      "nama_lengkap": "Sakhiya Azam Khoirunniam",
+      "email": "azam.264311058@pnm.ac.id",
+      "nama_peran": "Teknisi",
+      "status_aktif": "Aktif"
+    }
+  ],
+  "aset": [
+    {
+      "id_aset": 1,
+      "nama_aset": "AC Split 2 PK Lab Komputer 1",
+      "lokasi": "Gedung TI Lt. 2",
+      "kondisi": "Baik",
+      "total_akumulasi_biaya": 1700000.0
+    },
+    {
+      "id_aset": 2,
+      "nama_aset": "Proyektor Epson EB-X400 R. Teori A",
+      "lokasi": "Gedung Utama Lt. 1",
+      "kondisi": "Rusak Ringan",
+      "total_akumulasi_biaya": 850000.0
+    },
+    {
+      "id_aset": 3,
+      "nama_aset": "PC Workstation Multimedia",
+      "lokasi": "Lab Desain Lt. 3",
+      "kondisi": "Baik",
+      "total_akumulasi_biaya": 750000.0
+    },
+    {
+      "id_aset": 4,
+      "nama_aset": "Switch Core Cisco Catalyst 24-Port",
+      "lokasi": "Ruang Server Lt. 1",
+      "kondisi": "Rusak Berat",
+      "total_akumulasi_biaya": 0.0
+    }
+  ],
+  "laporan_perbaikan": [
+    {
+      "id_perbaikan": 101,
+      "id_aset": 1,
+      "nama_aset": "AC Split 2 PK Lab Komputer 1",
+      "tanggal_lapor": "2026-08-10",
+      "status_perbaikan": "Selesai"
+    },
+    {
+      "id_perbaikan": 102,
+      "id_aset": 1,
+      "nama_aset": "AC Split 2 PK Lab Komputer 1",
+      "tanggal_lapor": "2026-10-15",
+      "status_perbaikan": "Selesai"
+    },
+    {
+      "id_perbaikan": 103,
+      "id_aset": 2,
+      "nama_aset": "Proyektor Epson EB-X400 R. Teori A",
+      "tanggal_lapor": "2026-09-05",
+      "status_perbaikan": "Dalam Perbaikan"
+    },
+    {
+      "id_perbaikan": 104,
+      "id_aset": 3,
+      "nama_aset": "PC Workstation Multimedia",
+      "tanggal_lapor": "2026-10-20",
+      "status_perbaikan": "Selesai"
+    },
+    {
+      "id_perbaikan": 105,
+      "id_aset": 4,
+      "nama_aset": "Switch Core Cisco Catalyst 24-Port",
+      "tanggal_lapor": "2026-11-25",
+      "status_perbaikan": "Menunggu Suku Cadang"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+# ============================================================================
+# STRUKTUR KEY-VALUE STORE (REDIS) - PROYEK SIMPAK
+# Modul 13: Polyglot Persistence (MySQL -> Redis)
+# ============================================================================
+
+# 1. Sesi Pengguna Aktif (Tipe: String JSON, TTL: 1800 detik / 30 menit)
+SET session:pengguna:48 '{"id_pengguna":48,"nomor_induk":"264311048","nama_lengkap":"Muhammad Amirul Hafidz","peran":"Admin Sarpras","status_sesi":"AKTIF"}' EX 1800
+
+# 2. Cache Ringkasan Aset Dashboard (Tipe: Hash, TTL: 3600 detik / 1 jam)
+HSET cache:aset:1 nama_aset "AC Split 2 PK Lab Komputer 1" lokasi "Gedung TI Lt. 2" kondisi "Baik" total_akumulasi_biaya "1700000.00"
+EXPIRE cache:aset:1 3600
+
+# 3. Status Tiket Laporan Perbaikan Cepat (Tipe: String JSON, TTL: 7200 detik / 2 jam)
+SET status:perbaikan:103 '{"id_aset":2,"nama_aset":"Proyektor Epson EB-X400 R. Teori A","tanggal_lapor":"2026-09-05","status_perbaikan":"Dalam Perbaikan"}' EX 7200
+
+# 4. Konfigurasi Aplikasi (Tipe: String Permanen / Tanpa TTL)
+SET config:simpak:session_ttl_seconds "1800"
+SET config:simpak:max_laporan_aktif_per_pelapor "5"
+SET config:simpak:maintenance_mode "false"

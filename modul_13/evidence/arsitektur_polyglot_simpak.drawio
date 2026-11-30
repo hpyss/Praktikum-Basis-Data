@@ -1,0 +1,64 @@
+<mxfile host="app.diagrams.net" modified="2026-11-28T01:13:30.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="polyglot-simpak" name="Arsitektur Polyglot SIMPAK">
+    <mxGraphModel dx="1050" dy="620" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="650" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Judul -->
+        <mxCell id="title" value="&lt;b&gt;ARSITEKTUR POLYGLOT PERSISTENCE SIMPAK (MODUL 13)&lt;/b&gt;&lt;br&gt;Pembagian Tanggung Jawab MySQL (Relasional) dan Redis (Key-Value Store)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Times New Roman;fontSize=14;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="150" y="20" width="800" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- MySQL Box -->
+        <mxCell id="mysql_box" value="&lt;b&gt;MySQL 8.4 (Source of Truth)&lt;/b&gt;&lt;hr size=&quot;1&quot; color=&quot;#000000&quot;&gt;&lt;div align=&quot;left&quot;&gt;• pengguna &amp;amp; peran&lt;br&gt;• gedung &amp;amp; ruangan&lt;br&gt;• kategori_aset &amp;amp; aset&lt;br&gt;• laporan_perbaikan&lt;br&gt;• detail_biaya_perbaikan&lt;br&gt;• vendor&lt;br&gt;&lt;br&gt;&lt;i&gt;Sifat: Permanen, ACID,&lt;br&gt;Relasional &amp;amp; Audit Biaya&lt;/i&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Times New Roman;fontSize=12;verticalAlign=top;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="60" y="100" width="270" height="260" as="geometry" />
+        </mxCell>
+
+        <!-- ETL Pipeline Box -->
+        <mxCell id="etl_box" value="&lt;b&gt;Pipeline Migrasi Parsial (ETL)&lt;/b&gt;&lt;hr size=&quot;1&quot; color=&quot;#000000&quot;&gt;&lt;div align=&quot;left&quot;&gt;1. Extract (SQL → JSON)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;Filter pengguna aktif, aset,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;amp; status laporan&lt;br&gt;2. Transform (Relasional → KV)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;Pola Key + Serialisasi + TTL&lt;br&gt;3. Load (SET / HSET / EXPIRE)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Times New Roman;fontSize=12;verticalAlign=top;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="415" y="135" width="270" height="190" as="geometry" />
+        </mxCell>
+
+        <!-- Redis Box -->
+        <mxCell id="redis_box" value="&lt;b&gt;Redis 7.2+ (Key-Value Store)&lt;/b&gt;&lt;hr size=&quot;1&quot; color=&quot;#000000&quot;&gt;&lt;div align=&quot;left&quot;&gt;• session:pengguna:&amp;lt;id&amp;gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;(String JSON, TTL 1800s)&lt;br&gt;• cache:aset:&amp;lt;id&amp;gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;(Hash, TTL 3600s)&lt;br&gt;• status:perbaikan:&amp;lt;id&amp;gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;(String JSON, TTL 7200s)&lt;br&gt;• config:simpak:* (Permanen)&lt;br&gt;&lt;br&gt;&lt;i&gt;Sifat: Akses O(1) via Key&lt;/i&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Times New Roman;fontSize=12;verticalAlign=top;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="770" y="100" width="270" height="260" as="geometry" />
+        </mxCell>
+
+        <!-- Aplikasi SIMPAK Box -->
+        <mxCell id="app_box" value="&lt;b&gt;Aplikasi SIMPAK (Dual-Access)&lt;/b&gt;&lt;br&gt;Transaksi &amp;amp; Audit Biaya ke MySQL | Validasi Sesi, Cache Dashboard &amp;amp; Status Cepat ke Redis" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontFamily=Times New Roman;fontSize=12;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="250" y="450" width="600" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Panah MySQL -> ETL -->
+        <mxCell id="edge_mysql_etl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;" edge="1" parent="1" source="mysql_box" target="etl_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Panah ETL -> Redis -->
+        <mxCell id="edge_etl_redis" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;" edge="1" parent="1" source="etl_box" target="redis_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Panah App <-> MySQL -->
+        <mxCell id="edge_app_mysql" value="SQL (ACID / JOIN)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;dashed=1;startArrow=classic;endArrow=classic;fontFamily=Times New Roman;fontSize=11;fontColor=#000000;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="app_box" target="mysql_box">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="195" y="485" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Panah App <-> Redis -->
+        <mxCell id="edge_app_redis" value="GET / HGETALL O(1)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;dashed=1;startArrow=classic;endArrow=classic;fontFamily=Times New Roman;fontSize=11;fontColor=#000000;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="app_box" target="redis_box">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="905" y="485" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

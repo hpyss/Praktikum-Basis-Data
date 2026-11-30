@@ -1,0 +1,59 @@
+{
+  "strings": {
+    "session:pengguna:10": "{\"id_pengguna\": 10, \"nomor_induk\": \"198901012015041001\", \"nama_lengkap\": \"Budi Santoso, S.T.\", \"peran\": \"Admin Sarpras\", \"status_sesi\": \"AKTIF\"}",
+    "session:pengguna:21": "{\"id_pengguna\": 21, \"nomor_induk\": \"199205142019031002\", \"nama_lengkap\": \"Andi Wijaya\", \"peran\": \"Teknisi\", \"status_sesi\": \"AKTIF\"}",
+    "session:pengguna:35": "{\"id_pengguna\": 35, \"nomor_induk\": \"264311035\", \"nama_lengkap\": \"Anisa Latifatul Rohma\", \"peran\": \"Pelapor\", \"status_sesi\": \"AKTIF\"}",
+    "session:pengguna:48": "{\"id_pengguna\": 48, \"nomor_induk\": \"264311048\", \"nama_lengkap\": \"Muhammad Amirul Hafidz\", \"peran\": \"Admin Sarpras\", \"status_sesi\": \"AKTIF\"}",
+    "session:pengguna:58": "{\"id_pengguna\": 58, \"nomor_induk\": \"264311058\", \"nama_lengkap\": \"Sakhiya Azam Khoirunniam\", \"peran\": \"Teknisi\", \"status_sesi\": \"AKTIF\"}",
+    "status:perbaikan:101": "{\"id_aset\": 1, \"nama_aset\": \"AC Split 2 PK Lab Komputer 1\", \"tanggal_lapor\": \"2026-08-10\", \"status_perbaikan\": \"Selesai\"}",
+    "status:perbaikan:102": "{\"id_aset\": 1, \"nama_aset\": \"AC Split 2 PK Lab Komputer 1\", \"tanggal_lapor\": \"2026-10-15\", \"status_perbaikan\": \"Selesai\"}",
+    "status:perbaikan:103": "{\"id_aset\": 2, \"nama_aset\": \"Proyektor Epson EB-X400 R. Teori A\", \"tanggal_lapor\": \"2026-09-05\", \"status_perbaikan\": \"Dalam Perbaikan\"}",
+    "status:perbaikan:104": "{\"id_aset\": 3, \"nama_aset\": \"PC Workstation Multimedia\", \"tanggal_lapor\": \"2026-10-20\", \"status_perbaikan\": \"Selesai\"}",
+    "status:perbaikan:105": "{\"id_aset\": 4, \"nama_aset\": \"Switch Core Cisco Catalyst 24-Port\", \"tanggal_lapor\": \"2026-11-25\", \"status_perbaikan\": \"Menunggu Suku Cadang\"}",
+    "config:simpak:session_ttl_seconds": "1800",
+    "config:simpak:max_laporan_aktif_per_pelapor": "5",
+    "config:simpak:maintenance_mode": "false"
+  },
+  "hashes": {
+    "cache:aset:1": {
+      "nama_aset": "AC Split 2 PK Lab Komputer 1",
+      "lokasi": "Gedung TI Lt. 2",
+      "kondisi": "Baik",
+      "total_akumulasi_biaya": "1700000.00"
+    },
+    "cache:aset:2": {
+      "nama_aset": "Proyektor Epson EB-X400 R. Teori A",
+      "lokasi": "Gedung Utama Lt. 1",
+      "kondisi": "Rusak Ringan",
+      "total_akumulasi_biaya": "850000.00"
+    },
+    "cache:aset:3": {
+      "nama_aset": "PC Workstation Multimedia",
+      "lokasi": "Lab Desain Lt. 3",
+      "kondisi": "Baik",
+      "total_akumulasi_biaya": "750000.00"
+    },
+    "cache:aset:4": {
+      "nama_aset": "Switch Core Cisco Catalyst 24-Port",
+      "lokasi": "Ruang Server Lt. 1",
+      "kondisi": "Rusak Berat",
+      "total_akumulasi_biaya": "0.00"
+    }
+  },
+  "ttls": {
+    "session:pengguna:10": 1795803280.01816,
+    "session:pengguna:21": 1795803280.0199325,
+    "session:pengguna:35": 1795803280.0225334,
+    "session:pengguna:48": 1795803280.0251489,
+    "session:pengguna:58": 1795803280.0264504,
+    "status:perbaikan:101": 1795808680.0281343,
+    "status:perbaikan:102": 1795808680.0292625,
+    "status:perbaikan:103": 1795808680.0307372,
+    "status:perbaikan:104": 1795808680.0328164,
+    "status:perbaikan:105": 1795808680.03488,
+    "cache:aset:1": 1795805080.046314,
+    "cache:aset:2": 1795805080.050918,
+    "cache:aset:3": 1795805080.054944,
+    "cache:aset:4": 1795805080.0601192
+  }
+}

@@ -47,6 +47,21 @@ PjBL/
 │   ├── Modul 11.docx
 │   └── README.md
 │
+├── modul_12/                     # Modul 12: Konsep Pemrosesan Query Basis Data
+│   ├── scripts/
+│   ├── diagram/
+│   ├── dokumentasi/
+│   ├── screenshots/
+│   └── README.md
+│
+├── modul_13/                     # Modul 13: Implementasi Polyglot Persistence (MySQL → Redis)
+│   ├── mysql/
+│   ├── migration/
+│   ├── target-dbms/
+│   ├── evidence/
+│   ├── 264311048_Muhammad Amirul Hafidz_bd 13.docx
+│   └── README.md
+│
 └── README.md                     # Berkas dokumentasi utama repositori
 ```
 
@@ -62,3 +77,9 @@ Membahas perancangan skema relasional, penegakan integritas referensial kunci as
 
 ### 3. [Modul 11: Perkembangan DBMS dan Lingkup Penerapan](./modul_11/)
 Membahas studi komparatif DBMS (MySQL 8.4, PostgreSQL, MongoDB), analisis basis data berorientasi objek (OODBMS), implementasi tipe data semi-terstruktur native JSON pada tabel aset SIMPAK, dan evaluasi lingkup penerapan sistem.
+
+### 4. [Modul 12: Konsep Pemrosesan Query Basis Data](./modul_12/)
+Membahas pemodelan logika query menggunakan Aljabar Relasional dan *Query Tree*, migrasi data latihan ke Redis (*Hash* dan *Sorted Set*), analisis *query cost*, kontrol akses **Redis ACL** (*least privilege*), serta rancangan migrasi fitur SIMPAK ke Redis.
+
+### 5. [Modul 13: Implementasi Polyglot Persistence (MySQL → Redis)](./modul_13/)
+Membahas implementasi pendekatan *Polyglot Persistence* pada proyek PjBL SIMPAK dengan memigrasikan data berkebutuhan akses cepat berbasis *key* (sesi pengguna, *cache* ringkasan aset, status tiket perbaikan, dan konfigurasi aplikasi) dari MySQL 8.4 ke Redis (*Key-Value Store*) melalui pipeline ETL, pengujian CRUD, serta validasi *workload*.
